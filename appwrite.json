@@ -1,0 +1,604 @@
+{
+  "$id": "tolti-labs",
+  "name": "Tolti Labs Space",
+  "description": "Database for Tolti Labs Space virtual office platform",
+  "createdAt": "2024-01-01T00:00:00.000Z",
+  "updatedAt": "2024-01-01T00:00:00.000Z",
+  "enabled": true,
+  "databases": [
+    {
+      "$id": "users",
+      "name": "Users",
+      "enabled": true,
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "updatedAt": "2024-01-01T00:00:00.000Z",
+      "permissions": [
+        "role:member"
+      ],
+      "documentSecurity": true,
+      "attributes": [
+        {
+          "key": "email",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "max": 255,
+          "min": 0,
+          "default": null
+        },
+        {
+          "key": "name",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "max": 255,
+          "min": 0,
+          "default": null
+        },
+        {
+          "key": "avatar",
+          "type": "string",
+          "required": false,
+          "array": false,
+          "max": 255,
+          "min": 0,
+          "default": null
+        },
+        {
+          "key": "status",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "max": 20,
+          "min": 0,
+          "default": "offline",
+          "enum": ["online", "away", "busy", "offline"]
+        },
+        {
+          "key": "currentRoom",
+          "type": "string",
+          "required": false,
+          "array": false,
+          "max": 255,
+          "min": 0,
+          "default": null
+        },
+        {
+          "key": "activityStatus",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "max": 30,
+          "min": 0,
+          "default": "available",
+          "enum": ["available", "in-a-call", "focusing", "away", "do-not-disturb"]
+        }
+      ],
+      "indexes": [
+        {
+          "key": "email",
+          "type": "unique",
+          "attributes": ["email"]
+        },
+        {
+          "key": "status",
+          "type": "key",
+          "attributes": ["status"]
+        }
+      ],
+      "collections": []
+    },
+    {
+      "$id": "rooms",
+      "name": "Rooms",
+      "enabled": true,
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "updatedAt": "2024-01-01T00:00:00.000Z",
+      "permissions": [
+        "role:member"
+      ],
+      "documentSecurity": true,
+      "attributes": [
+        {
+          "key": "name",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "max": 255,
+          "min": 0,
+          "default": null
+        },
+        {
+          "key": "type",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "max": 30,
+          "min": 0,
+          "default": "office",
+          "enum": ["office", "meeting", "phone-booth", "wellness", "gaming", "seminar"]
+        },
+        {
+          "key": "capacity",
+          "type": "integer",
+          "required": true,
+          "array": false,
+          "min": 0,
+          "default": 50
+        },
+        {
+          "key": "background",
+          "type": "string",
+          "required": false,
+          "array": false,
+          "max": 255,
+          "min": 0,
+          "default": null
+        },
+        {
+          "key": "isPublic",
+          "type": "boolean",
+          "required": true,
+          "array": false,
+          "default": true
+        },
+        {
+          "key": "owner",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "max": 255,
+          "min": 0,
+          "default": null
+        },
+        {
+          "key": "settings",
+          "type": "string",
+          "required": false,
+          "array": false,
+          "max": 1000,
+          "min": 0,
+          "default": "{}"
+        }
+      ],
+      "indexes": [
+        {
+          "key": "type",
+          "type": "key",
+          "attributes": ["type"]
+        },
+        {
+          "key": "isPublic",
+          "type": "key",
+          "attributes": ["isPublic"]
+        }
+      ],
+      "collections": []
+    },
+    {
+      "$id": "room_users",
+      "name": "Room Users",
+      "enabled": true,
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "updatedAt": "2024-01-01T00:00:00.000Z",
+      "permissions": [
+        "role:member"
+      ],
+      "documentSecurity": true,
+      "attributes": [
+        {
+          "key": "roomId",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "max": 255,
+          "min": 0,
+          "default": null
+        },
+        {
+          "key": "userId",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "max": 255,
+          "min": 0,
+          "default": null
+        },
+        {
+          "key": "positionX",
+          "type": "integer",
+          "required": true,
+          "array": false,
+          "min": 0,
+          "default": 0
+        },
+        {
+          "key": "positionY",
+          "type": "integer",
+          "required": true,
+          "array": false,
+          "min": 0,
+          "default": 0
+        },
+        {
+          "key": "isSpeaking",
+          "type": "boolean",
+          "required": true,
+          "array": false,
+          "default": false
+        },
+        {
+          "key": "isVideoOn",
+          "type": "boolean",
+          "required": true,
+          "array": false,
+          "default": false
+        }
+      ],
+      "indexes": [
+        {
+          "key": "roomId",
+          "type": "key",
+          "attributes": ["roomId"]
+        },
+        {
+          "key": "userId",
+          "type": "key",
+          "attributes": ["userId"]
+        }
+      ],
+      "collections": []
+    },
+    {
+      "$id": "time_entries",
+      "name": "Time Entries",
+      "enabled": true,
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "updatedAt": "2024-01-01T00:00:00.000Z",
+      "permissions": [
+        "role:member"
+      ],
+      "documentSecurity": true,
+      "attributes": [
+        {
+          "key": "userId",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "max": 255,
+          "min": 0,
+          "default": null
+        },
+        {
+          "key": "roomId",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "max": 255,
+          "min": 0,
+          "default": null
+        },
+        {
+          "key": "startTime",
+          "type": "datetime",
+          "required": true,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "endTime",
+          "type": "datetime",
+          "required": false,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "duration",
+          "type": "integer",
+          "required": true,
+          "array": false,
+          "min": 0,
+          "default": 0
+        },
+        {
+          "key": "activityType",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "max": 50,
+          "min": 0,
+          "default": null
+        }
+      ],
+      "indexes": [
+        {
+          "key": "userId",
+          "type": "key",
+          "attributes": ["userId"]
+        },
+        {
+          "key": "startTime",
+          "type": "key",
+          "attributes": ["startTime"]
+        }
+      ],
+      "collections": []
+    },
+    {
+      "$id": "seminars",
+      "name": "Seminars",
+      "enabled": true,
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "updatedAt": "2024-01-01T00:00:00.000Z",
+      "permissions": [
+        "role:member"
+      ],
+      "documentSecurity": true,
+      "attributes": [
+        {
+          "key": "title",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "max": 255,
+          "min": 0,
+          "default": null
+        },
+        {
+          "key": "description",
+          "type": "string",
+          "required": false,
+          "array": false,
+          "max": 2000,
+          "min": 0,
+          "default": null
+        },
+        {
+          "key": "host",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "max": 255,
+          "min": 0,
+          "default": null
+        },
+        {
+          "key": "room",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "max": 255,
+          "min": 0,
+          "default": null
+        },
+        {
+          "key": "scheduledAt",
+          "type": "datetime",
+          "required": true,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "duration",
+          "type": "integer",
+          "required": true,
+          "array": false,
+          "min": 0,
+          "default": 60
+        },
+        {
+          "key": "status",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "max": 20,
+          "min": 0,
+          "default": "scheduled",
+          "enum": ["scheduled", "live", "ended"]
+        },
+        {
+          "key": "recording",
+          "type": "string",
+          "required": false,
+          "array": false,
+          "max": 255,
+          "min": 0,
+          "default": null
+        },
+        {
+          "key": "attendees",
+          "type": "string",
+          "required": false,
+          "array": true,
+          "max": 100,
+          "min": 0,
+          "default": []
+        }
+      ],
+      "indexes": [
+        {
+          "key": "status",
+          "type": "key",
+          "attributes": ["status"]
+        },
+        {
+          "key": "scheduledAt",
+          "type": "key",
+          "attributes": ["scheduledAt"]
+        }
+      ],
+      "collections": []
+    },
+    {
+      "$id": "wellness_sessions",
+      "name": "Wellness Sessions",
+      "enabled": true,
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "updatedAt": "2024-01-01T00:00:00.000Z",
+      "permissions": [
+        "role:member"
+      ],
+      "documentSecurity": true,
+      "attributes": [
+        {
+          "key": "userId",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "max": 255,
+          "min": 0,
+          "default": null
+        },
+        {
+          "key": "type",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "max": 20,
+          "min": 0,
+          "default": "meditation",
+          "enum": ["meditation", "breathing", "focus"]
+        },
+        {
+          "key": "startTime",
+          "type": "datetime",
+          "required": true,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "duration",
+          "type": "integer",
+          "required": true,
+          "array": false,
+          "min": 0,
+          "default": 0
+        },
+        {
+          "key": "completed",
+          "type": "boolean",
+          "required": true,
+          "array": false,
+          "default": false
+        }
+      ],
+      "indexes": [
+        {
+          "key": "userId",
+          "type": "key",
+          "attributes": ["userId"]
+        }
+      ],
+      "collections": []
+    },
+    {
+      "$id": "gaming_sessions",
+      "name": "Gaming Sessions",
+      "enabled": true,
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "updatedAt": "2024-01-01T00:00:00.000Z",
+      "permissions": [
+        "role:member"
+      ],
+      "documentSecurity": true,
+      "attributes": [
+        {
+          "key": "gameType",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "max": 50,
+          "min": 0,
+          "default": null
+        },
+        {
+          "key": "players",
+          "type": "string",
+          "required": true,
+          "array": true,
+          "max": 10,
+          "min": 0,
+          "default": []
+        },
+        {
+          "key": "scores",
+          "type": "string",
+          "required": false,
+          "array": false,
+          "max": 2000,
+          "min": 0,
+          "default": "{}"
+        },
+        {
+          "key": "startTime",
+          "type": "datetime",
+          "required": true,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "endTime",
+          "type": "datetime",
+          "required": false,
+          "array": false,
+          "default": null
+        }
+      ],
+      "indexes": [
+        {
+          "key": "gameType",
+          "type": "key",
+          "attributes": ["gameType"]
+        }
+      ],
+      "collections": []
+    }
+  ],
+  "buckets": [
+    {
+      "$id": "avatars",
+      "name": "Avatars",
+      "enabled": true,
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "updatedAt": "2024-01-01T00:00:00.000Z",
+      "permissions": [
+        "role:member"
+      ],
+      "fileSecurity": true,
+      "allowedFileExtensions": ["jpg", "jpeg", "png", "gif", "webp"],
+      "allowedMimeTypes": ["image/jpeg", "image/png", "image/gif", "image/webp"],
+      "maximumFileSize": 2097152,
+      "compression": "none"
+    },
+    {
+      "$id": "backgrounds",
+      "name": "Room Backgrounds",
+      "enabled": true,
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "updatedAt": "2024-01-01T00:00:00.000Z",
+      "permissions": [
+        "role:member"
+      ],
+      "fileSecurity": true,
+      "allowedFileExtensions": ["jpg", "jpeg", "png", "webp"],
+      "allowedMimeTypes": ["image/jpeg", "image/png", "image/webp"],
+      "maximumFileSize": 10485760,
+      "compression": "none"
+    },
+    {
+      "$id": "recordings",
+      "name": "Seminar Recordings",
+      "enabled": true,
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "updatedAt": "2024-01-01T00:00:00.000Z",
+      "permissions": [
+        "role:member"
+      ],
+      "fileSecurity": true,
+      "allowedFileExtensions": ["mp4", "webm"],
+      "allowedMimeTypes": ["video/mp4", "video/webm"],
+      "maximumFileSize": 524288000,
+      "compression": "none"
+    }
+  ]
+}
