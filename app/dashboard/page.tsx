@@ -20,19 +20,12 @@ import { Reveal, Stagger, StaggerItem } from "@/components/ui/Reveal";
 // Demo data
 const stats = [
   { label: "Online Users", value: "24", icon: Users, color: "teal" },
-  { label: "Active Rooms", value: "8", icon: Building2, color: "purple" },
+  { label: "Active Rooms", value: "9", icon: Building2, color: "purple" },
   { label: "Hours Today", value: "156", icon: Clock, color: "orange" },
   { label: "Focus Time", value: "89h", icon: TrendingUp, color: "teal" },
 ];
 
-const rooms = [
-  { id: "1", name: "Main Office", type: "office", users: 12, maxUsers: 50 },
-  { id: "2", name: "Design Team", type: "office", users: 4, maxUsers: 20 },
-  { id: "3", name: "Engineering", type: "office", users: 8, maxUsers: 30 },
-  { id: "4", name: "Zen Garden", type: "wellness", users: 2, maxUsers: 15 },
-  { id: "5", name: "Game Lounge", type: "gaming", users: 6, maxUsers: 20 },
-  { id: "6", name: "All Hands", type: "seminar", users: 45, maxUsers: 100 },
-];
+import { rooms } from "@/lib/rooms";
 
 const onlineUsers = [
   { id: "1", name: "Sarah Chen", status: "online", room: "Main Office" },
@@ -57,13 +50,13 @@ export default function DashboardPage() {
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold font-outfit mb-1">
-              Welcome back, John! 👋
+              Welcome to the workspace! 👋
             </h1>
             <p className="text-space-400">
-              Here's what's happening in your virtual space today.
+              Explore sample rooms or time a real focus session on this device.
             </p>
           </div>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             {quickActions.slice(0, 2).map((action) => (
               <Link key={action.href} href={action.href}>
                 <Button variant="secondary" size="sm">

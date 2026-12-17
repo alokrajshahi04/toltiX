@@ -1,25 +1,16 @@
 "use client";
 
+import { useState } from "react";
+import { rooms } from "@/lib/rooms";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Building2, ArrowLeft, Users, Lock, Mic, Video } from "lucide-react";
+import { ArrowLeft, Users, Lock, Mic } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Reveal } from "@/components/ui/Reveal";
 
-// Demo room data
-const room = {
-  id: "1",
-  name: "Main Office",
-  type: "office",
-  capacity: 50,
-  currentUsers: 12,
-  isPublic: true,
-  description: "The main virtual office space for team collaboration",
-};
-
-const users = [
+const team = [
   { id: "1", name: "Sarah Chen", role: "Product Designer", status: "available" },
   { id: "2", name: "Alex Rivera", role: "Frontend Developer", status: "in-a-call" },
   { id: "3", name: "Jordan Kim", role: "UX Researcher", status: "available" },
@@ -27,20 +18,33 @@ const users = [
   { id: "5", name: "Casey Johnson", role: "DevOps Engineer", status: "available" },
 ];
 
-export default function OfficePage() {
+export default function OfficePage({ params }: { params: { roomId: string } }) {
+  const [joined, setJoined] = useState(false);
+  const [zoom, setZoom] = useState(1);
+  const selected = rooms.find(r => r.id === params.roomId);
+  if (!selected) return (
+    <div><h1 className="mb-4 text-2xl">Room not found</h1>
+      <Link href="/dashboard/office" className="text-cosmic-teal">Browse rooms</Link></div>
+  );
+  const room = {
+    ...selected, capacity: selected.maxUsers, currentUsers: selected.users + Number(joined),
+    isPublic: true, description: "Demo space · " + selected.type,
+  };
+  const users = team.slice(0, selected.users);
+  if (joined) users.push({ id: "guest", name: "You", role: "Demo guest", status: "available" });
   return (
     <div className="min-h-[calc(100vh-4rem)] flex flex-col">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-wrap gap-4 items-center justify-between mb-6">
         <div className="flex items-center gap-4">
-          <Link href="/dashboard">
+          <Link href="/dashboard/office">
             <Button variant="ghost" size="sm">
               <ArrowLeft className="w-4 h-4 mr-2" />
               Back
             </Button>
           </Link>
           <div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-2xl font-bold font-outfit">{room.name}</h1>
               <Badge variant={room.isPublic ? "info" : "default"}>
                 {room.isPublic ? "Public" : "Private"}
@@ -54,9 +58,8 @@ export default function OfficePage() {
             <Users className="w-4 h-4" />
             <span>{room.currentUsers}/{room.capacity}</span>
           </div>
-          <Button>
-            <Mic className="w-4 h-4 mr-2" />
-            Join Room
+          <Button onClick={() => setJoined(!joined)} aria-pressed={joined}>
+            {joined ? "Leave demo room" : "Join demo room"}
           </Button>
         </div>
       </div>
@@ -79,23 +82,21 @@ export default function OfficePage() {
                   />
                   
                   {/* Demo room layout */}
-                  <div className="absolute inset-20 border-2 border-dashed border-space-600 rounded-3xl">
+                  <div style={{ transform: "scale(" + zoom + ")" }} className="absolute inset-4 sm:inset-16 transition-transform border-2 border-dashed border-space-600 rounded-3xl">
                     {/* Open office area */}
-                    <div className="absolute top-8 left-8 right-8 bottom-8">
+                    <div className="absolute inset-x-3 top-32 bottom-8">
                       <div className="text-space-500 text-sm mb-4">Open Office Area</div>
                       
                       {/* User avatars */}
-                      <div className="relative h-full">
+                      <div className="grid grid-cols-2 min-[480px]:grid-cols-3 gap-y-4">
                         {users.map((user, index) => (
                           <motion.div
                             key={user.id}
-                            className="absolute cursor-pointer"
+                            className="relative"
                             initial={{ opacity: 0, scale: 0 }}
                             animate={{ 
                               opacity: 1, 
                               scale: 1,
-                              x: 50 + (index % 3) * 100,
-                              y: 80 + Math.floor(index / 3) * 80
                             }}
                             transition={{ delay: index * 0.1 }}
                           >
@@ -133,26 +134,16 @@ export default function OfficePage() {
                   </div>
                 </div>
                 
-                {/* Controls overlay */}
-                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 glass-dark rounded-full px-4 py-2">
-                  <Button variant="ghost" size="sm" className="rounded-full">
-                    <Mic className="w-5 h-5" />
-                  </Button>
-                  <Button variant="ghost" size="sm" className="rounded-full">
-                    <Video className="w-5 h-5" />
-                  </Button>
-                  <Button variant="danger" size="sm" className="rounded-full">
-                    Leave
-                  </Button>
-                </div>
-                
+                <p role="status" className="absolute bottom-5 inset-x-3 text-center text-sm text-space-300">
+                  {joined ? "You joined locally. Camera and mic are off." : "Preview only · no camera or mic"}
+                </p>
                 {/* Zoom controls */}
                 <div className="absolute top-4 right-4 flex items-center gap-2 glass-dark rounded-lg px-2 py-1">
-                  <Button variant="ghost" size="sm" className="w-8 h-8 p-0">
+                  <Button aria-label="Zoom in" disabled={zoom >= 1.1} onClick={() => setZoom(z => Math.min(1.1, z + .1))} variant="ghost" size="sm" className="w-8 h-8 p-0">
                     +
                   </Button>
-                  <span className="text-sm text-space-300 px-2">100%</span>
-                  <Button variant="ghost" size="sm" className="w-8 h-8 p-0">
+                  <span className="text-sm text-space-300 px-2">{Math.round(zoom * 100)}%</span>
+                  <Button aria-label="Zoom out" disabled={zoom <= .7} onClick={() => setZoom(z => Math.max(.7, z - .1))} variant="ghost" size="sm" className="w-8 h-8 p-0">
                     -
                   </Button>
                 </div>
@@ -193,11 +184,11 @@ export default function OfficePage() {
           <Reveal direction="up" delay={0.2}>
             <Card>
               <CardHeader>
-                <CardTitle>Participants ({users.length})</CardTitle>
+                <CardTitle>Sample participants ({users.length})</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 {users.map((user) => (
-                  <div key={user.id} className="flex items-center gap-3">
+                  <div key={user.id} className="flex flex-wrap items-center gap-2">
                     <div className="w-10 h-10 rounded-full bg-gradient-to-br from-cosmic-teal to-cosmic-purple flex items-center justify-center text-white text-sm font-medium">
                       {user.name.split(' ').map(n => n[0]).join('')}
                     </div>

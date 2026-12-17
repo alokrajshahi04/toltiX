@@ -1,35 +1,35 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowLeft, Play, Pause, Volume2, Wind, Brain, Moon } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
-import { Reveal, Breathe } from "@/components/ui/Reveal";
+import { Reveal } from "@/components/ui/Reveal";
 
 const wellnessRooms = [
   {
-    id: "1",
+    id: "4",
     name: "Zen Garden",
-    description: "A peaceful garden with nature sounds",
+    description: "A shaded corner for a quiet break",
     type: "meditation",
     users: 3,
     maxUsers: 15,
     ambient: "forest",
   },
   {
-    id: "2",
+    id: "ocean",
     name: "Ocean Waves",
-    description: "Relax to the sound of ocean waves",
+    description: "Take a break by an imaginary coastline",
     type: "meditation",
     users: 2,
     maxUsers: 15,
     ambient: "ocean",
   },
   {
-    id: "3",
+    id: "focus",
     name: "Focus Room",
     description: "Quiet space for deep work",
     type: "focus",
@@ -38,7 +38,7 @@ const wellnessRooms = [
     ambient: "silence",
   },
   {
-    id: "4",
+    id: "breathing",
     name: "Breathing Lab",
     description: "Guided breathing exercises",
     type: "breathing",
@@ -61,6 +61,15 @@ export default function MeditationPage() {
   const [selectedSound, setSelectedSound] = useState("forest");
   const [isPlaying, setIsPlaying] = useState(false);
   const [sessionTime, setSessionTime] = useState(0);
+
+  useEffect(() => {
+    if (!isPlaying) return;
+    const started = Date.now();
+    const initial = sessionTime;
+    const update = () => setSessionTime(initial + Math.floor((Date.now() - started) / 1000));
+    const timer = window.setInterval(update, 250);
+    return () => window.clearInterval(timer);
+  }, [isPlaying]);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -95,17 +104,17 @@ export default function MeditationPage() {
               <CardContent className="relative py-16 text-center">
                 {/* Breathing visualization */}
                 <div className="mb-8">
-                  <Breathe>
+                  <div className="transition-transform duration-1000 motion-reduce:transition-none" style={{transform: "scale(" + (0.8 + 0.05 * Math.min(sessionTime % 8, 8 - sessionTime % 8)) + ")"}}>
                     <div className="w-40 h-40 mx-auto rounded-full bg-gradient-to-br from-cosmic-purple to-cosmic-teal flex items-center justify-center">
                       <div className="w-32 h-32 rounded-full bg-space-800/50 flex items-center justify-center">
-                        <Wind className="w-12 h-12 text-cosmic-purpleLight" />
+                        <span className="text-5xl">{ambientSounds.find(sound => sound.id === selectedSound)?.icon}</span>
                       </div>
                     </div>
-                  </Breathe>
+                  </div>
                 </div>
 
                 <h2 className="text-2xl font-bold font-outfit mb-2">
-                  {isSessionActive ? "Breathe In..." : "Ready to Begin?"}
+                  {!isSessionActive ? "Ready to Begin?" : !isPlaying ? "Paused" : sessionTime % 8 < 4 ? "Breathe in" : "Breathe out"}
                 </h2>
                 <p className="text-space-400 mb-8">
                   {isSessionActive
@@ -123,7 +132,7 @@ export default function MeditationPage() {
                 )}
 
                 {/* Controls */}
-                <div className="flex items-center justify-center gap-4">
+                <div className="flex flex-wrap items-center justify-center gap-3">
                   {!isSessionActive ? (
                     <Button
                       size="lg"
@@ -173,7 +182,7 @@ export default function MeditationPage() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Volume2 className="w-5 h-5 text-cosmic-teal" />
-                  Ambient Sounds
+                  Visual cues · silent
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -181,6 +190,7 @@ export default function MeditationPage() {
                   {ambientSounds.map((sound) => (
                     <button
                       key={sound.id}
+                      aria-pressed={selectedSound === sound.id}
                       onClick={() => setSelectedSound(sound.id)}
                       className={`px-4 py-2 rounded-full transition-all ${
                         selectedSound === sound.id
@@ -204,7 +214,7 @@ export default function MeditationPage() {
           <Reveal direction="up" delay={0.1}>
             <Card>
               <CardHeader>
-                <CardTitle>Today's Wellness</CardTitle>
+                <CardTitle>Example wellness log</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex items-center justify-between">

@@ -63,7 +63,7 @@ export default function SettingsPage() {
         </Link>
         <div>
           <h1 className="text-2xl font-bold font-outfit">Settings</h1>
-          <p className="text-space-400">Manage your account preferences</p>
+          <p className="text-space-400">Read-only preview. This demo has no account or saved settings.</p>
         </div>
       </div>
 
@@ -94,6 +94,7 @@ export default function SettingsPage() {
 
         {/* Content */}
         <div className="lg:col-span-3">
+          <fieldset disabled className="min-w-0">
           {activeSection === "profile" && (
             <Reveal>
               <Card>
@@ -193,57 +194,7 @@ export default function SettingsPage() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                  {/* Change password */}
-                  <div className="p-4 rounded-lg bg-space-700/50">
-                    <h4 className="font-medium mb-4">Change Password</h4>
-                    <div className="space-y-4">
-                      <Input
-                        label="Current Password"
-                        type="password"
-                        placeholder="••••••••"
-                      />
-                      <Input
-                        label="New Password"
-                        type="password"
-                        placeholder="••••••••"
-                      />
-                      <Input
-                        label="Confirm New Password"
-                        type="password"
-                        placeholder="••••••••"
-                      />
-                      <Button>Update Password</Button>
-                    </div>
-                  </div>
-
-                  {/* Two-factor */}
-                  <div className="p-4 rounded-lg bg-space-700/50">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <h4 className="font-medium">Two-Factor Authentication</h4>
-                        <p className="text-sm text-space-400">
-                          Add an extra layer of security to your account
-                        </p>
-                      </div>
-                      <Button variant="secondary" size="sm">
-                        Enable
-                      </Button>
-                    </div>
-                  </div>
-
-                  {/* Sessions */}
-                  <div className="p-4 rounded-lg bg-space-700/50">
-                    <h4 className="font-medium mb-4">Active Sessions</h4>
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between p-2 rounded bg-space-800">
-                        <div>
-                          <p className="font-medium">Chrome on macOS</p>
-                          <p className="text-xs text-space-400">Current session</p>
-                        </div>
-                        <span className="text-xs text-emerald-500">Active now</span>
-                      </div>
-                    </div>
-                  </div>
+                  <p>Passwords and sign-in methods are unavailable in the demo. Never enter real credentials here.</p>
                 </CardContent>
               </Card>
             </Reveal>
@@ -378,6 +329,7 @@ export default function SettingsPage() {
               </Card>
             </Reveal>
           )}
+          </fieldset>
         </div>
       </div>
     </div>
